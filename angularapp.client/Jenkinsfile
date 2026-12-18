@@ -1,0 +1,48 @@
+
+pipeline {
+    agent any
+
+    environment {
+        VERCEL_TOKEN = credentials('vercel_token')
+    }
+
+    stages {
+
+        stage('Install') {
+            steps {
+                echo 'Installing npm dependencies...'
+                bat 'npm ci'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                echo 'Skipping tests - no test script found.'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                echo 'Building Angular application...'
+                bat 'npm run build'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                echo 'Deploying application to Vercel...'
+                bat 'npx vercel --prod --yes --token=%VERCEL_TOKEN%'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'SUCCESS: Application deployed to Vercel!'
+        }
+
+        failure {
+            echo 'FAILED: Please check Jenkins Console Output.'
+        }
+    }
+}
